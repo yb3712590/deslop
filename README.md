@@ -1,25 +1,17 @@
 # deslop
 
-让 Codex 中的 GPT 模型（尤其是 `gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-6.1` 系列）**既保持简练，又说完整、自然的人话**。
+Deslop 让 Codex 直接回答问题，用自然的中文解释判断，少写无关的免责声明。它只调整面向读者的文字，保留项目原有的工程规则和工作流程。
 
-`deslop` 只管**面向人的自然语言行文**（`commentary` 进度说明、`final` 最终回复、代码审查意见、交接文档、以及结构化产物中的自然语言说明字段），**完全不改动**代码风格、工程规则、`AGENTS.md` 或 Codex 内置的 `model_instructions_file`。
+## 0.2.0 调整了什么
 
-## 为什么 Codex 里的 GPT 经常“不说人话”？
+- 中文可以自然省略主语。读者可能误解时，再写清楚谁做了什么。
+- 用户问“为什么”时，直接说明决定取决于哪些事实。比如，脚本每月只运行一次，每次两秒，缓存一年最多能省 24 秒。
+- 汇报结果时，保留影响判断或下一步操作的信息。改完按钮文案并在浏览器里确认后，通常无需再列出哪些文件没动。
+- 如果关键场景还没验证，就说清楚改了什么、还不能确认什么。例如，“我改了扣款逻辑。支付平台的测试环境宕机了，还无法确认连续点击会不会重复扣款。”
 
-结合 `codex-cli 0.173.0` 内置 `base_instructions` 与 GPT-6.2 的实际表现，生硬晦涩来自四股力量的叠加：
+## 工作方式
 
-1. **思维链电报腔外泄（缺主谓宾）**：GPT-6.2 默认篇幅大幅压缩（Astra 约 `-40%`、Sol 约 `-34%`），极易把内部推理笔记直接输出成省略主语、施事与动作对象的“法条缩写腔”（例如：`“只有盐重且缺少组成规格时，停在盐重。”`）。
-2. **内置标点禁令把句子挤碎**：Codex 内置 `## Writing style` 明确禁止正文中出现分号，并禁止用冒号引出解释或列表标签后的说明（`Do not use semicolons. Do not use colons to introduce explanations or examples, including after list labels`），导致中文技术表达被迫堆叠生硬的定语或断成碎句。
-3. **内置末尾报账指令制造废话**：Codex 内置 `## Final answer` 强制要求在最终回复重复所有未经明确指示的细小决定，导致结尾常多出 `“未修改 X、未提交 Git、其余文件保持不变”` 等流水账，挤占真正用于把话说清楚的篇幅。
-4. **`AGENTS.md` 位于 `user` 消息层且长程衰减**：Codex 把 `AGENTS.md` 放在会话开头的 `user` 消息中，优先级低于 `developer` 指令；叠加多轮工具调用后，静态文风要求很容易被推理草稿覆盖。
-
-## 设计取舍（对比 `ponytail` 与 `gpt-with-taste`）
-
-- **参考 `ponytail` 的轻量插件挂载，但去掉代码极简副作用**：通过标准 Codex 插件生命周期钩子注入，不替换 `model_instructions_file`（避免每次 Codex 升级内置工具协议时失效），也不要求“少写代码 / 压短解释”。
-- **吸收 `gpt-with-taste` 的轮次锚点思路，但剥离 27KB 全家桶规则**：不在插件里接管研发流程、子代理编排或视觉规范，只保留三段聚焦“主谓宾完整 + 恢复自然标点 + 去末尾流水账”的轻量文风规则：
-  - **`SessionStart`**（覆盖 `startup / resume / clear / compact / fork`）：注入常驻文风规范（[`session.md`](plugins/deslop/prompts/session.md)），保持前缀缓存稳定。
-  - **`UserPromptSubmit`**：每轮追加约 70 tokens 的短锚点（[`turn.md`](plugins/deslop/prompts/turn.md)），抵消多轮工具调用后的指令衰减，并支持聊天内 `/deslop` 开关。
-  - **`SubagentStart`**：向子代理注入文风规范（[`subagent.md`](plugins/deslop/prompts/subagent.md)），确保子代理产出的审查意见与结构化文本字段同样主谓宾完整。
+Codex 在会话开始时加载[写作规则](plugins/deslop/prompts/session.md)，在每轮提问时追加[简短提醒](plugins/deslop/prompts/turn.md)。子代理启动时会收到[独立的写作规则](plugins/deslop/prompts/subagent.md)。插件通过提示词引导表达，实际效果会随模型和上下文变化。
 
 ## 安装与更新
 
@@ -32,7 +24,7 @@ codex plugin marketplace add yb3712590/deslop
 codex plugin add deslop@deslop
 ```
 
-后续远端有更新时，在新设备执行：
+更新已安装的插件时，执行：
 
 ```bash
 codex plugin marketplace upgrade deslop
@@ -60,7 +52,7 @@ npm run install:codex
 | 命令 | 作用 |
 | --- | --- |
 | `/deslop` 或 `/deslop status` | 查看当前会话与全局默认开关状态 |
-| `/deslop off` | 仅在当前会话关闭 `deslop`（便于对比原生输出） |
+| `/deslop off` | 停止在当前会话追加提醒，历史消息中的规则仍可能影响回答 |
 | `/deslop on` | 在当前会话开启并立即注入文风规则 |
 | `/deslop default on` / `/deslop default off` | 修改新会话的默认开启状态（默认 `on`） |
 

@@ -1,3 +1,1 @@
-Prose check (human-facing prose and natural-language fields only; code and task rules unchanged):
-- Lead directly with the answer, judgment, or change made; omit throat-clearing lead-ins and "what was not modified / not committed" bookkeeping tails.
-- Write concise, syntactically complete sentences with explicit subject + verb + object (`主谓宾完整`). Never leak telegraphic reasoning shorthand or subject-less fragments; split long nested clauses into short readable sentences, and use `：` / `；` or natural pronouns when grouping parallel rules for the same actor instead of repeating the subject word mechanically.
+For prose only: answer directly and naturally. Skip self-defense and routine disclaimers. Keep caveats that change the conclusion or next step. Say what the evidence supports.

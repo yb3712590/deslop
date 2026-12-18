@@ -1,7 +1,7 @@
 {
   "name": "deslop",
-  "version": "0.1.0",
-  "description": "Concise, human-readable prose for GPT in Codex: complete subject-verb-object sentences without telegraphic shorthand or bookkeeping tails. Leaves code and workflow untouched.",
+  "version": "0.2.0",
+  "description": "Codex hooks for natural, direct prose that keeps meaningful caveats and skips routine disclaimers.",
   "homepage": "https://github.com/yb3712590/deslop",
   "repository": "https://github.com/yb3712590/deslop",
   "license": "MIT",
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Deslop",
     "shortDescription": "Concise, human-readable prose for GPT",
-    "longDescription": "Fixes GPT-6.x telegraphic shorthand, missing subjects/verbs, punctuation bans, and bookkeeping tails via lightweight Codex lifecycle hooks without touching code or workflow rules.",
+    "longDescription": "Deslop helps GPT explain decisions plainly, report verified outcomes and flag uncertainty that matters to the reader.",
     "developerName": "yb3712590",
     "websiteURL": "https://github.com/yb3712590/deslop",
     "category": "Productivity",
